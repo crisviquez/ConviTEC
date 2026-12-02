@@ -55,6 +55,7 @@ namespace ConviTEC.Logica
             {
                 DetallePedido detalle = pedido.Detalles.Obtener(i);
                 Venta venta = new Venta(pedido.CodigoSedeOrigen, detalle.CodigoProducto, detalle.Cantidad, detalle.PrecioUnitario, fecha);
+                venta.IdPedido = pedido.Id;
                 Registrar(venta);
             }
         }

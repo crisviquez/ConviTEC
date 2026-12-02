@@ -25,6 +25,9 @@ namespace ConviTEC.Modelo
         // Códigos de las sedes que aportaron productos al pedido.
         public ListaDinamica<string> SedesParticipantes { get; set; }
 
+        // Explicación de por qué se rechazó o canceló el pedido (vacío si fue aceptado).
+        public string Motivo { get; set; }
+
         public Pedido(string id, string codigoSedeOrigen, string codigoDestino)
         {
             Id = id;
@@ -35,6 +38,7 @@ namespace ConviTEC.Modelo
             Detalles = new ListaDinamica<DetallePedido>();
             TiempoTraslado = 0;
             SedesParticipantes = new ListaDinamica<string>();
+            Motivo = "";
         }
 
         public decimal MontoTotal

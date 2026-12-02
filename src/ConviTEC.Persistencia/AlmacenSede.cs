@@ -92,13 +92,13 @@ namespace ConviTEC.Persistencia
             {
                 ItemInventarioDto dto = dtos[i];
 
-                if (dto.Codigo == null || dto.Codigo.Length == 0)
+                if (dto == null || dto.Codigo == null || dto.Codigo.Length == 0)
                 {
                     throw new InvalidDataException("Hay un producto sin código en: " + RutaInventario);
                 }
-                if (dto.Cantidad < 0 || dto.Reservada < 0 || dto.Reservada > dto.Cantidad)
+                if (dto.Cantidad < 0 || dto.Reservada < 0 || dto.Reservada > dto.Cantidad || dto.Precio < 0)
                 {
-                    throw new InvalidDataException("Cantidades inválidas para el producto " + dto.Codigo + " en: " + RutaInventario);
+                    throw new InvalidDataException("Datos inválidos para el producto " + dto.Codigo + " en: " + RutaInventario);
                 }
                 if (inventario.Consultar(dto.Codigo) != null)
                 {
@@ -129,6 +129,7 @@ namespace ConviTEC.Persistencia
                 dto.CodigoSedeOrigen = pedido.CodigoSedeOrigen;
                 dto.CodigoDestino = pedido.CodigoDestino;
                 dto.TiempoTraslado = pedido.TiempoTraslado;
+                dto.Motivo = pedido.Motivo;
 
                 for (int j = 0; j < pedido.SedesParticipantes.Cantidad; j++)
                 {
@@ -164,32 +165,59 @@ namespace ConviTEC.Persistencia
             for (int i = 0; i < dtos.Count; i++)
             {
                 PedidoDto dto = dtos[i];
-
-                Pedido pedido = new Pedido(dto.Id, dto.CodigoSedeOrigen, dto.CodigoDestino);
-                pedido.FechaCreacion = dto.FechaCreacion;
-                pedido.Estado = TextoAEstado(dto.Estado);
-                pedido.TiempoTraslado = dto.TiempoTraslado;
-
-                if (dto.SedesParticipantes != null)
+                if (dto == null)
                 {
-                    for (int j = 0; j < dto.SedesParticipantes.Count; j++)
-                    {
-                        pedido.AgregarSedeParticipante(dto.SedesParticipantes[j]);
-                    }
+                    throw new InvalidDataException("Hay un pedido vacío en: " + RutaPedidos);
                 }
 
-                if (dto.Detalles != null)
+                try
                 {
-                    for (int j = 0; j < dto.Detalles.Count; j++)
-                    {
-                        DetallePedidoDto d = dto.Detalles[j];
-                        pedido.Detalles.Agregar(new DetallePedido(d.CodigoProducto, d.Cantidad, d.PrecioUnitario));
-                    }
+                    gestor.Agregar(ConvertirPedido(dto));
                 }
-
-                gestor.Agregar(pedido);
+                catch (ArgumentException ex)
+                {
+                    throw new InvalidDataException("Pedido inválido en: " + RutaPedidos, ex);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    throw new InvalidDataException("Pedido repetido en: " + RutaPedidos, ex);
+                }
             }
             return gestor;
+        }
+
+        private Pedido ConvertirPedido(PedidoDto dto)
+        {
+            Pedido pedido = new Pedido(dto.Id, dto.CodigoSedeOrigen, dto.CodigoDestino);
+            pedido.FechaCreacion = dto.FechaCreacion;
+            pedido.Estado = TextoAEstado(dto.Estado);
+            pedido.TiempoTraslado = dto.TiempoTraslado;
+            if (dto.Motivo != null)
+            {
+                pedido.Motivo = dto.Motivo;
+            }
+
+            if (dto.SedesParticipantes != null)
+            {
+                for (int j = 0; j < dto.SedesParticipantes.Count; j++)
+                {
+                    pedido.AgregarSedeParticipante(dto.SedesParticipantes[j]);
+                }
+            }
+
+            if (dto.Detalles != null)
+            {
+                for (int j = 0; j < dto.Detalles.Count; j++)
+                {
+                    DetallePedidoDto d = dto.Detalles[j];
+                    if (d == null)
+                    {
+                        throw new InvalidDataException("Hay un detalle vacío en el pedido " + dto.Id);
+                    }
+                    pedido.Detalles.Agregar(new DetallePedido(d.CodigoProducto, d.Cantidad, d.PrecioUnitario));
+                }
+            }
+            return pedido;
         }
 
         // ---------- Ventas ----------
@@ -208,6 +236,7 @@ namespace ConviTEC.Persistencia
                 dto.Cantidad = venta.Cantidad;
                 dto.PrecioUnitario = venta.PrecioUnitario;
                 dto.FechaVenta = venta.FechaVenta;
+                dto.IdPedido = venta.IdPedido;
                 dtos.Add(dto);
             }
 
@@ -227,7 +256,23 @@ namespace ConviTEC.Persistencia
             for (int i = 0; i < dtos.Count; i++)
             {
                 VentaDto dto = dtos[i];
-                registro.Registrar(new Venta(dto.CodigoSede, dto.CodigoProducto, dto.Cantidad, dto.PrecioUnitario, dto.FechaVenta));
+                if (dto == null)
+                {
+                    throw new InvalidDataException("Hay una venta vacía en: " + RutaVentas);
+                }
+                try
+                {
+                    Venta venta = new Venta(dto.CodigoSede, dto.CodigoProducto, dto.Cantidad, dto.PrecioUnitario, dto.FechaVenta);
+                    if (dto.IdPedido != null)
+                    {
+                        venta.IdPedido = dto.IdPedido;
+                    }
+                    registro.Registrar(venta);
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new InvalidDataException("Venta inválida en: " + RutaVentas, ex);
+                }
             }
             return registro;
         }
