@@ -1,0 +1,58 @@
+@startuml 10_secuencia_pedido
+!include estilo.iuml
+title Secuencia — Realizar un pedido que necesita productos de otra sede
+
+skinparam sequence {
+  ParticipantBackgroundColor #EEF4FF
+  ParticipantBorderColor #3D4A56
+  ActorBackgroundColor #FDEDEF
+  LifeLineBorderColor #8A96A3
+  ArrowColor #3D4A56
+  GroupBorderColor #8A96A3
+  GroupBackgroundColor #F4F6F8
+}
+autonumber "<b>0."
+
+actor "Dependiente\n(navegador)" as U
+participant "PedidosController\n(Web, sede LIB)" as API
+participant "GestorPedidos-\nDistribuidos" as G
+participant "SedeLocal LIB" as L
+participant "Coordinador-\nReservas" as C
+queue "RabbitMQ" as MQ
+participant "ProcesadorMensajes\n(sede SJO)" as P
+participant "SedeLocal SJO" as S
+
+U -> API : POST /api/pedidos {destino, productos}
+API -> G : RealizarPedido(destino, productos)
+G -> G : validar destino y productos\nAsignadorProveedores.Asignar()
+G -> L : ReservarDetalles(parte local)
+L --> G : true
+G -> C : Iniciar(idPedido, solicitudes)
+C -> MQ : SolicitarReserva → cola sede.SJO
+MQ -> P : SolicitarReserva
+P -> S : ReservarDetalles(parte de SJO)
+S --> P : true
+P -> MQ : RespuestaReserva(aceptada) → cola sede.LIB
+MQ -> C : RespuestaReserva
+G -> C : EsperarRespuestas(idPedido, 8 s)
+C --> G : TodasAceptadas
+G -> G : Grafo.Dijkstra(sede)\n¿destino alcanzable?
+
+alt hay ruta y todas aceptaron
+  G -> L : AceptarPedido (confirma lo local)
+  G -> C : Confirmar(idPedido)
+  C -> MQ : ConfirmarReserva → sede.SJO
+  MQ -> P : ConfirmarReserva
+  P -> S : ConfirmarDetalles (descuenta)
+  P -> MQ : SincronizarInventario → demás sedes
+  G --> API : Aceptado, pedido Pendiente
+else sin ruta, sin stock o sin respuesta
+  G -> L : RegistrarPedidoCancelado (libera lo local)
+  G -> C : Cancelar(idPedido, motivo)
+  C -> MQ : CancelarReserva → solo sedes que aceptaron
+  MQ -> P : CancelarReserva
+  P -> S : LiberarDetalles
+  G --> API : Rechazado + motivo
+end
+API --> U : mensaje de aceptación o rechazo
+@enduml

@@ -1,0 +1,63 @@
+@startuml 13_alternativas_catalogo
+!include estilo.iuml
+title Aspecto 1 — Estructura jerárquica del catálogo local
+
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #3D4A56
+}
+skinparam package {
+  BackgroundColor<<A>> #EAF3EC
+  BackgroundColor<<B>> #FDF5F6
+}
+hide stereotype
+
+package "Alternativa 1 (seleccionada): Árbol AVL por código de producto" as P1 <<A>> {
+  object "FRI01" as a4 #CFE6D6
+  object "CAF01" as a2
+  object "LEC01" as a6
+  object "ARR01" as a1
+  object "CAF02" as a3
+  object "GAL01" as a5
+  object "PAP01" as a7
+  a4 --> a2
+  a4 --> a6
+  a2 --> a1
+  a2 --> a3
+  a6 --> a5
+  a6 --> a7
+  note bottom of a1
+    Búsqueda por código: O(log n) garantizado
+    (el árbol se rebalancea con rotaciones).
+    Recorrido en orden = catálogo ordenado.
+  end note
+}
+
+package "Alternativa 2: Árbol n-ario por categorías" as P2 <<B>> {
+  object "ConviTEC" as r #F8D3D9
+  object "Bebidas" as c1
+  object "Abarrotes" as c2
+  object "Lácteos" as c3
+  object "AGU01" as p1
+  object "CAF01" as p2
+  object "CAF02" as p3
+  object "ARR01" as p4
+  object "FRI01" as p5
+  object "LEC01" as p6
+  r --> c1
+  r --> c2
+  r --> c3
+  c1 --> p1
+  c1 --> p2
+  c1 --> p3
+  c2 --> p4
+  c2 --> p5
+  c3 --> p6
+  note bottom of p4
+    Agrupa naturalmente por categoría, pero
+    buscar por código exige recorrer categorías:
+    O(c + k) sin orden garantizado; requiere
+    un índice extra para consultas rápidas.
+  end note
+}
+@enduml

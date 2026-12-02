@@ -1,0 +1,137 @@
+@startuml 05_grafo_rutas
+!include estilo.iuml
+title ConviTEC.Grado — Grafo, Dijkstra y recorridos de entrega
+skinparam class {
+  HeaderBackgroundColor #D6E4FF
+}
+
+class Grafo {
+  - vertices : ListaDinamica<string>
+  - indices : TablaHash<int>
+  - alias : TablaHash<string>
+  - matriz : int[,]
+  --
+  + CantidadVertices : int
+  + AgregarVertice(nombre : string)
+  + AgregarArista(origen : string, destino : string, minutos : int)
+  + RegistrarAlias(nombreAlias : string, vertice : string)
+  + ContieneVertice(nombre : string) : bool
+  + BuscarIndice(nombre : string) : int
+  + ObtenerIndice(nombre : string) : int
+  + ObtenerNombreOficial(nombre : string) : string
+  + ObtenerVertice(indice : int) : string
+  + ObtenerVertices() : ListaDinamica<string>
+  + ObtenerAristas() : ListaDinamica<AristaGrafo>
+  + ObtenerPeso(origen : string, destino : string) : int
+  + Dijkstra(origen : string) : ResultadoDijkstra
+  + {static} CargarDesdeJson(ruta : string) : Grafo
+  + {static} CargarDesdeTexto(json : string) : Grafo
+  ~ {static} Normalizar(valor : string) : string
+  - AsegurarCapacidad(necesaria : int)
+}
+
+class ResultadoDijkstra {
+  - grafo : Grafo
+  - distancias : int[]
+  - anteriores : int[]
+  - inicio : int
+  --
+  + Origen : string
+  + EsAlcanzable(destino : string) : bool
+  + ObtenerDistancia(destino : string) : int
+  + ObtenerCamino(destino : string) : ListaDinamica<string>
+}
+
+class AristaGrafo {
+  + Origen : string
+  + Destino : string
+  + Minutos : int
+}
+
+class RutaDto <<DTO JSON>> {
+  + Origen : string
+  + Destino : string
+  + Ruta : string
+  + Tiempo : int
+}
+
+class PlanificadorEntregas {
+  - grafo : Grafo
+  --
+  + CalcularSiguienteParada(ubicacionActual : string, pendientes : ListaDinamica<Pedido>) : ParadaEntrega
+  + Planificar(sedeOrigen : string, pedidosPendientes : ListaDinamica<Pedido>) : ResultadoPlanEntrega
+}
+
+class ParadaEntrega {
+  + Destino : string
+  + MinutosDesdeUbicacionAnterior : int
+  + MinutosAcumulados : int
+  + Camino : ListaDinamica<string>
+  + Pedidos : ListaDinamica<Pedido>
+}
+
+class ResultadoPlanEntrega {
+  + Paradas : ListaDinamica<ParadaEntrega>
+  + PedidosInalcanzables : ListaDinamica<Pedido>
+  + TiempoTotal : int
+}
+
+class GestorRecorridos {
+  + {static} SalidaManana : string = "11:00"
+  + {static} SalidaTarde : string = "15:00"
+  - sede : SedeLocal
+  - grafo : Grafo
+  - planificador : PlanificadorEntregas
+  - ubicacionSede : string
+  - recorridos : ListaDinamica<RecorridoEntrega>
+  --
+  + UbicacionSede : string
+  + UbicacionActual : string
+  + RecorridoActual : RecorridoEntrega
+  + {static} ProximaSalida(ahora : DateTime) : string
+  + IniciarRecorrido(ahora : DateTime) : RecorridoEntrega
+  + CalcularSiguiente() : ParadaEntrega
+  + EntregarSiguiente(ahora : DateTime) : ParadaRealizada
+  + FinalizarRecorrido(ahora : DateTime) : RecorridoEntrega
+  + PlanCompleto() : ResultadoPlanEntrega
+  + ObtenerRecorridos() : ListaDinamica<RecorridoEntrega>
+}
+
+package "ConviTEC.Logica / Modelo" #F4F6F8 {
+  class SedeLocal
+  class Pedido
+  class RecorridoEntrega
+  class ParadaRealizada
+}
+
+Grafo ..> ResultadoDijkstra : crea
+ResultadoDijkstra --> "1" Grafo
+Grafo ..> AristaGrafo : crea
+Grafo ..> RutaDto : lee JSON
+PlanificadorEntregas --> "1" Grafo
+PlanificadorEntregas ..> ParadaEntrega : crea
+PlanificadorEntregas ..> ResultadoPlanEntrega : crea
+ResultadoPlanEntrega *-- "0..*" ParadaEntrega
+ParadaEntrega o-- "1..*" Pedido
+GestorRecorridos *-- "1" PlanificadorEntregas
+GestorRecorridos --> "1" Grafo
+GestorRecorridos --> "1" SedeLocal : entrega pedidos\nregistra ventas
+GestorRecorridos *-- "0..*" RecorridoEntrega
+RecorridoEntrega *-- "0..*" ParadaRealizada
+
+note right of Grafo
+  Grafo no dirigido y ponderado.
+  matriz[i, j] = minutos (0 = sin ruta).
+  Nombres sin tildes ni mayúsculas:
+  "Canas" = "Cañas". Alias "LIB" ->
+  "Liberia (Sede)" desde sedes.json.
+end note
+
+note right of PlanificadorEntregas
+  Algoritmo voraz del enunciado:
+  1. Dijkstra desde la ubicación actual
+  2. elegir el destino pendiente más cercano
+  3. entregar todos sus pedidos
+  4. mover el vehículo y repetir
+end note
+@enduml

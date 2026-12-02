@@ -1,0 +1,90 @@
+@startuml 07_mensajes
+!include estilo.iuml
+title ConviTEC.Mensajeria — Formato de los mensajes entre sedes (JSON)
+skinparam class {
+  HeaderBackgroundColor #D6E4FF
+}
+
+class Mensaje <<sobre>> {
+  + Tipo : string
+  + CodigoSedeEmisor : string
+  + Contenido : string  {JSON del mensaje}
+}
+
+class TiposMensaje <<static>> {
+  + {static} SincronizarInventario
+  + {static} SolicitarSincronizacion
+  + {static} SolicitarReserva
+  + {static} RespuestaReserva
+  + {static} ConfirmarReserva
+  + {static} CancelarReserva
+}
+
+class DetalleMensaje {
+  + CodigoProducto : string
+  + Cantidad : int
+  + PrecioUnitario : decimal
+}
+
+class SincronizarInventarioMensaje {
+  + CodigoSede : string
+  + CodigoProducto : string
+  + Nombre : string
+  + Descripcion : string
+  + Categoria : string
+  + Precio : decimal
+  + Disponible : int
+}
+
+class SolicitarSincronizacionMensaje {
+  + CodigoSedeSolicitante : string
+}
+
+class SolicitudReservaMensaje {
+  + IdPedido : string
+  + CodigoSedeSolicitante : string
+  + CodigoSedeProveedor : string
+  + Detalles : DetalleMensaje[]
+}
+
+class RespuestaReservaMensaje {
+  + IdPedido : string
+  + CodigoSedeProveedor : string
+  + CodigoSedeSolicitante : string
+  + Aceptada : bool
+  + Motivo : string
+  + Detalles : DetalleMensaje[]
+}
+
+class ConfirmarReservaMensaje {
+  + IdPedido : string
+  + CodigoSedeSolicitante : string
+  + CodigoSedeProveedor : string
+  + Detalles : DetalleMensaje[]
+}
+
+class CancelarReservaMensaje {
+  + IdPedido : string
+  + CodigoSedeSolicitante : string
+  + CodigoSedeProveedor : string
+  + Detalles : DetalleMensaje[]
+}
+
+class ConversorDetalles <<static>> {
+  + {static} A_Mensajes(detalles : ListaDinamica<DetallePedido>) : DetalleMensaje[]
+  + {static} A_Detalles(mensajes : DetalleMensaje[]) : ListaDinamica<DetallePedido>
+}
+
+Mensaje ..> TiposMensaje : Tipo
+Mensaje ..> SincronizarInventarioMensaje : Contenido
+Mensaje ..> SolicitarSincronizacionMensaje : Contenido
+Mensaje ..> SolicitudReservaMensaje : Contenido
+Mensaje ..> RespuestaReservaMensaje : Contenido
+Mensaje ..> ConfirmarReservaMensaje : Contenido
+Mensaje ..> CancelarReservaMensaje : Contenido
+SolicitudReservaMensaje *-- "1..*" DetalleMensaje
+RespuestaReservaMensaje *-- "0..*" DetalleMensaje
+ConfirmarReservaMensaje *-- "1..*" DetalleMensaje
+CancelarReservaMensaje *-- "1..*" DetalleMensaje
+ConversorDetalles ..> DetalleMensaje
+@enduml

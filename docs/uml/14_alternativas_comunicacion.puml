@@ -1,0 +1,56 @@
+@startuml 14_alternativas_comunicacion
+!include estilo.iuml
+title Aspecto 2 — Comunicación entre sedes
+
+skinparam rectangle {
+  BackgroundColor #EEF4FF
+  BorderColor #3D4A56
+  RoundCorner 12
+}
+skinparam queue {
+  BackgroundColor #FFF4D6
+  BorderColor #B47D0C
+}
+skinparam package {
+  BackgroundColor<<A>> #EAF3EC
+  BackgroundColor<<B>> #FDF5F6
+}
+hide stereotype
+
+package "Alternativa A (seleccionada): intermediario RabbitMQ" as PA <<A>> {
+  rectangle "LIB" as A1
+  rectangle "ALA" as A2
+  rectangle "SJO" as A3
+  rectangle "LIM" as A4
+  queue "RabbitMQ\n(colas durables por sede)" as MQ
+  A1 -down-> MQ
+  A2 -down-> MQ
+  MQ -down-> A3
+  MQ -down-> A4
+  note bottom of MQ
+    Desacoplado: si una sede está apagada,
+    sus mensajes esperan en su cola.
+    Cada sede solo conoce la dirección del broker.
+    4 conexiones para 4 sedes.
+  end note
+}
+
+package "Alternativa B: HTTP directo punto a punto" as PB <<B>> {
+  rectangle "LIB" as B1
+  rectangle "ALA" as B2
+  rectangle "SJO" as B3
+  rectangle "LIM" as B4
+  B1 <-right-> B2
+  B3 <-right-> B4
+  B1 <-down-> B3
+  B2 <-down-> B4
+  B1 <--> B4
+  B2 <--> B3
+  note bottom of B4
+    Sin componente extra, pero cada sede debe
+    conocer la URL de todas las demás:
+    n(n-1)/2 = 6 enlaces para 4 sedes.
+    Si el destino está apagado, el mensaje se pierde.
+  end note
+}
+@enduml
