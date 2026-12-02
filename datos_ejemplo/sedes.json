@@ -1,0 +1,6 @@
+[
+  { "Codigo": "LIB", "Nombre": "Liberia", "Ubicacion": "Guanacaste", "Vertice": "Liberia (Sede)", "Url": "http://127.0.0.1:5001" },
+  { "Codigo": "ALA", "Nombre": "Alajuela", "Ubicacion": "Alajuela", "Vertice": "Alajuela (Sede)", "Url": "http://127.0.0.1:5002" },
+  { "Codigo": "SJO", "Nombre": "San José", "Ubicacion": "San José", "Vertice": "San José (Sede)", "Url": "http://127.0.0.1:5003" },
+  { "Codigo": "LIM", "Nombre": "Limón", "Ubicacion": "Limón", "Vertice": "Limón (Sede)", "Url": "http://127.0.0.1:5004" }
+]
