@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ConviTEC.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConviTEC.Logica\ConviTEC.Logica.csproj" />
+    <ProjectReference Include="..\ConviTEC.Persistencia\ConviTEC.Persistencia.csproj" />
+    <ProjectReference Include="..\ConviTEC.Mensajeria\ConviTEC.Mensajeria.csproj" />
+    <ProjectReference Include="..\ConviTEC.Grafo\ConviTEC.Grado.csproj" />
+  </ItemGroup>
+
+</Project>
