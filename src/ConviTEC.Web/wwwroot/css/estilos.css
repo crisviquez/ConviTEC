@@ -1,0 +1,917 @@
+/* =====================================================================
+   ConviTEC - hoja de estilos de la interfaz de una sede
+   Organización:
+     1. Variables comunes (colores de estado, medidas, fuentes)
+     2. Temas por sede (solo cambian 5 colores)
+     3. Base (página, textos)
+     4. Encabezado: rótulo de la sede y toldo de la cadena
+     5. Pestañas
+     6. Títulos de sección y bloques
+     7. Paneles
+     8. Formularios y botones
+     9. Tablas, estados y mensajes
+    10. Pedido: comprobante
+    11. Entregas: vehículo, simulación y grafo
+    12. Estadísticas
+    13. Pantallas pequeñas
+   ===================================================================== */
+
+
+/* ---------- 1. Variables comunes ---------- */
+:root {
+  /* Fuentes: una para títulos y cifras, otra para el texto */
+  --fuente-titulos: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
+  --fuente-texto: "Public Sans", "Segoe UI", Arial, sans-serif;
+
+  /* Colores neutros (iguales en todas las sedes) */
+  --tinta: #1E2328;          /* texto principal */
+  --tenue: #5B6570;          /* texto secundario */
+  --borde: #D9DDE2;
+  --superficie: #FFFFFF;     /* fondo de paneles y tablas */
+  --cabecera-tabla: #F6F7F8;
+
+  /* Colores de estado: significan lo mismo en las 4 sedes */
+  --exito: #1B6E3F;
+  --exito-fondo: #E3F3E9;
+  --error: #A8231A;
+  --error-fondo: #FBE9E7;
+  --pendiente: #7A5200;
+  --pendiente-fondo: #FFF1CC;
+  --destino: #E0A100;        /* destinos pendientes en el grafo */
+
+  /* Color de cada sede en el toldo de la cadena */
+  --color-LIB: #A63D1C;
+  --color-ALA: #2E6B2F;
+  --color-SJO: #1D3A5F;
+  --color-LIM: #0E6B6B;
+
+  /* Medidas */
+  --radio-panel: 10px;
+  --radio-control: 6px;
+  --espacio: 1rem;
+  --ancho-maximo: 1320px;
+
+  /* Tema por defecto (mientras carga la sede): gris neutro */
+  --principal: #3D4651;
+  --principal-oscuro: #262C33;
+  --acento: #9AA3AD;
+  --fondo: #F1F2F4;
+  --suave: #E4E7EB;
+}
+
+
+/* ---------- 2. Temas por sede ----------
+   app.js agrega al <body> la clase sede-LIB, sede-ALA, sede-SJO o sede-LIM.
+   Para cambiar el color de una sede basta con editar sus 5 líneas.
+   --principal: rótulo, botones y ruta del grafo (lleva texto blanco encima)
+   --principal-oscuro: botones al pasar el mouse
+   --acento: detalles decorativos (logo, borde del comprobante)
+   --fondo: fondo de la página
+   --suave: fondos claros (pestaña activa, filas resaltadas, simulación) */
+
+/* Liberia: atardecer guanacasteco */
+body.sede-LIB {
+  --principal: #A63D1C;
+  --principal-oscuro: #7A2A12;
+  --acento: #E8892B;
+  --fondo: #F5EEE6;
+  --suave: #F7DFD2;
+}
+
+/* Alajuela: ciudad de los mangos */
+body.sede-ALA {
+  --principal: #2E6B2F;
+  --principal-oscuro: #1F4D21;
+  --acento: #F2B705;
+  --fondo: #F4F3E6;
+  --suave: #E3EFD9;
+}
+
+/* San José: urbano, la capital */
+body.sede-SJO {
+  --principal: #1D3A5F;
+  --principal-oscuro: #12263F;
+  --acento: #8C96A3;
+  --fondo: #EDF0F3;
+  --suave: #DCE5F0;
+}
+
+/* Limón: el Caribe */
+body.sede-LIM {
+  --principal: #0E6B6B;
+  --principal-oscuro: #094C4C;
+  --acento: #F4C430;
+  --fondo: #E9F2F0;
+  --suave: #D3EDE8;
+}
+
+
+/* ---------- 3. Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+h1, h2, h3 {
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 0.4rem 0;
+}
+
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0 0 0.6rem 0; }
+
+.tenue { color: var(--tenue); }
+.pequeno { font-size: 0.85rem; }
+.oculto { display: none !important; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Íconos SVG: toman el color del texto que los rodea */
+.icono {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Contorno visible al navegar con el teclado */
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 4. Encabezado: rótulo y toldo ---------- */
+.rotulo {
+  background: var(--principal);
+  color: #FFFFFF;
+}
+
+.rotulo-contenido {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 1.1rem 1.5rem 1.2rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--acento);
+  color: var(--tinta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo .icono {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+}
+
+.nombre-cadena {
+  font-family: var(--fuente-titulos);
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin: 0;
+  opacity: 0.85;
+}
+
+.rotulo h1 {
+  font-size: 2.3rem;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.rotulo .ubicacion {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.estado-sede {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Insignias blancas sobre el rótulo */
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #FFFFFF;
+  color: var(--tinta);
+}
+
+.luz {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--exito);
+}
+
+.insignia-error .luz { background: var(--error); }
+.insignia-error { color: var(--error); }
+
+/* El toldo: una franja con el color de cada sede, en el orden de sedes.json.
+   Cada color es un enlace que abre la página de esa sede. */
+.toldo {
+  display: flex;
+  height: 26px;
+  border-top: 3px solid #FFFFFF;
+  background: var(--principal);
+}
+
+.toldo a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--acento);
+}
+
+.toldo a:hover { text-decoration: underline; }
+
+.toldo .toldo-LIB { background: var(--color-LIB); }
+.toldo .toldo-ALA { background: var(--color-ALA); }
+.toldo .toldo-SJO { background: var(--color-SJO); }
+.toldo .toldo-LIM { background: var(--color-LIM); }
+
+/* La sede actual ocupa más espacio en el toldo */
+.toldo a.actual {
+  flex: 3;
+  font-size: 0.8rem;
+}
+
+
+/* ---------- 5. Pestañas ---------- */
+.pestanas {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 0.8rem 1.5rem 0 1.5rem;
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--borde);
+}
+
+.pestana {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tenue);
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--radio-control) var(--radio-control) 0 0;
+}
+
+.pestana:hover { color: var(--tinta); }
+
+.pestana.activa {
+  color: var(--principal);
+  background: var(--suave);
+  border-bottom-color: var(--principal);
+}
+
+
+/* ---------- 6. Títulos de sección y bloques ---------- */
+main {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 3rem 1.5rem;
+}
+
+.cabecera-seccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.cabecera-seccion p {
+  margin: 0;
+  color: var(--tenue);
+  max-width: 65ch;
+}
+
+/* Un bloque es información secundaria directamente sobre el fondo,
+   separada por una línea arriba (no lleva tarjeta) */
+.bloque {
+  border-top: 1px solid var(--borde);
+  padding-top: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+
+.bloque:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.bloque h3 {
+  margin-bottom: 0.5rem;
+}
+
+/* Rejillas de dos columnas: la primera más ancha */
+.rejilla-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+
+/* ---------- 7. Paneles ---------- */
+/* Solo lo más importante de cada pestaña va dentro de un panel blanco */
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-panel);
+  padding: 1.2rem 1.3rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Panel destacado: borde izquierdo grueso con el color de la sede */
+.panel-destacado {
+  border-left: 6px solid var(--principal);
+}
+
+/* Panel dividido en columnas (acciones de inventario) */
+.panel-columnas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+}
+
+.panel-columnas > div {
+  padding: 1.1rem 1.3rem;
+  border-left: 1px solid var(--borde);
+}
+
+.panel-columnas > div:first-child {
+  border-left: none;
+}
+
+
+/* ---------- 8. Formularios y botones ---------- */
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tenue);
+  margin-bottom: 0.7rem;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  font: inherit;
+  font-weight: 400;
+  color: var(--tinta);
+  background: #FFFFFF;
+}
+
+input:focus, select:focus {
+  outline: 2px solid var(--suave);
+  border-color: var(--principal);
+}
+
+.formulario-linea {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+
+.formulario-linea label { flex: 1; }
+.formulario-linea label.corto { flex: 0 0 110px; }
+.formulario-linea .boton { margin-bottom: 0.7rem; }
+
+.formulario-compacto input { margin-bottom: 0.45rem; }
+
+.buscador {
+  width: 260px;
+  margin: 0;
+  position: relative;
+}
+
+.buscador .icono {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 0.7rem;
+  color: var(--tenue);
+}
+
+.buscador input { padding-left: 2.1rem; }
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radio-control);
+  border: 1px solid var(--borde);
+  background: #FFFFFF;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:hover { background: var(--suave); }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; }
+.boton:disabled:hover { background: #FFFFFF; }
+
+.boton-principal {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: #FFFFFF;
+}
+
+.boton-principal:hover { background: var(--principal-oscuro); }
+.boton-principal:disabled:hover { background: var(--principal); }
+
+/* Botón grande para la acción final de un formulario */
+.boton-grande {
+  width: 100%;
+  justify-content: center;
+  padding: 0.8rem 1rem;
+  font-size: 1.05rem;
+}
+
+/* Botón sin borde, para acciones menos frecuentes */
+.boton-secundario {
+  background: none;
+  border-color: transparent;
+  color: var(--tenue);
+}
+
+.boton-mini {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.botones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+/* Filtros de pedidos (botones tipo píldora) */
+.filtros {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.filtro {
+  border: 1px solid var(--borde);
+  background: #FFFFFF;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--tenue);
+  cursor: pointer;
+}
+
+.filtro.activo {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: #FFFFFF;
+}
+
+
+/* ---------- 9. Tablas, estados y mensajes ---------- */
+/* Las tablas tienen fondo blanco propio: pueden ir sin panel alrededor */
+.contenedor-tabla {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: separate; /* "separate" permite las esquinas redondeadas */
+  border-spacing: 0;
+  font-size: 0.9rem;
+  color: var(--tinta);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-panel);
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+}
+
+/* Dentro de un panel la tabla no necesita borde propio */
+.panel .tabla {
+  border: none;
+  border-radius: 0;
+}
+
+.tabla th, .tabla td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla th {
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: var(--tenue);
+  background: var(--cabecera-tabla);
+}
+
+.tabla tbody tr:last-child td { border-bottom: none; }
+.tabla th.num, .tabla td.num { text-align: right; }
+.tabla td:first-child { white-space: nowrap; }
+.tabla tfoot td { font-weight: 700; border-top: 2px solid var(--tinta); border-bottom: none; }
+.tabla tr.resaltado td { background: var(--suave); }
+
+/* Código de producto en gris junto al nombre */
+.codigo {
+  color: var(--tenue);
+  font-size: 0.85em;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.estado-Pendiente { background: var(--pendiente-fondo); color: var(--pendiente); }
+.estado-Entregado { background: var(--exito-fondo); color: var(--exito); }
+.estado-Cancelado { background: var(--error-fondo); color: var(--error); }
+
+.mensaje {
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radio-control);
+  margin-bottom: 0.8rem;
+}
+
+.mensaje-exito { background: var(--exito-fondo); color: var(--exito); }
+.mensaje-error { background: var(--error-fondo); color: var(--error); }
+
+/* Aviso que aparece arriba de la página unos segundos */
+.aviso {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio-control);
+  margin-bottom: 1.2rem;
+  font-weight: 600;
+  background: var(--error-fondo);
+  color: var(--error);
+  border-left: 5px solid var(--error);
+}
+
+.aviso.aviso-exito {
+  background: var(--exito-fondo);
+  color: var(--exito);
+  border-left-color: var(--exito);
+}
+
+/* Mensaje cuando una lista está vacía */
+.vacio {
+  padding: 1rem;
+  text-align: center;
+  color: var(--tenue);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+}
+
+.detalle-pedido {
+  font-size: 0.82rem;
+  color: var(--tenue);
+  margin: 0.3rem 0 0 0;
+  white-space: normal;
+  max-width: 260px;
+}
+
+
+/* ---------- 10. Pedido: comprobante ---------- */
+/* El resultado del pedido se ve como un tiquete de compra */
+.comprobante {
+  background: var(--superficie);
+  border: 1px dashed var(--tenue);
+  border-top: 6px solid var(--acento);
+  border-radius: 4px;
+  padding: 1.1rem 1.2rem;
+}
+
+.comprobante h3 {
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+
+.comprobante .linea-punteada {
+  border-top: 1px dashed var(--borde);
+  margin: 0.8rem 0;
+}
+
+.comprobante .monto {
+  font-family: var(--fuente-titulos);
+  font-size: 1.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fila-comprobante {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.fila-comprobante span:first-child { color: var(--tenue); }
+
+
+/* ---------- 11. Entregas: vehículo, simulación y grafo ---------- */
+.vehiculo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.vehiculo-titulo .icono {
+  width: 34px;
+  height: 34px;
+  color: var(--principal);
+}
+
+.vehiculo-titulo h3 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+/* Cuatro datos del vehículo en fila */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem 1.2rem;
+}
+
+.datos div {
+  display: flex;
+  flex-direction: column;
+}
+
+.datos span { font-size: 0.82rem; color: var(--tenue); }
+
+.datos strong {
+  font-family: var(--fuente-titulos);
+  font-size: 1.15rem;
+}
+
+.boton-simular {
+  border-color: var(--principal);
+  color: var(--principal);
+  margin-left: auto;
+}
+
+/* Panel de la simulación con reloj y barra */
+.simulacion {
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--radio-control);
+  background: var(--suave);
+}
+
+.simulacion-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.simulacion-hora {
+  font-family: var(--fuente-titulos);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.barra {
+  height: 10px;
+  margin: 0.5rem 0 0.4rem;
+  border-radius: 5px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  height: 100%;
+  width: 0%;
+  background: var(--principal);
+}
+
+.simulacion p { margin: 0; }
+
+/* Siguiente parada: destacada con fondo suave */
+.siguiente-parada {
+  color: var(--tinta);
+  background: var(--suave);
+  border-radius: var(--radio-control);
+  padding: 0.8rem 0.9rem;
+}
+
+.siguiente-parada .destino {
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Camino: lista de lugares unidos por flechas */
+.camino {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.85rem;
+  margin: 0.35rem 0;
+  white-space: normal;
+}
+
+.camino span.paso {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+}
+
+.camino span.flecha { color: var(--tenue); }
+
+/* Grafo de la red de distribución */
+.grafo {
+  width: 100%;
+  min-height: 420px;
+}
+
+.grafo svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Elementos del dibujo SVG (grafo.js les pone estas clases) */
+.grafo .arista { stroke: #C9CED5; stroke-width: 2; stroke-linecap: round; }
+.grafo .arista-camino { stroke: var(--principal); stroke-width: 5; }
+.grafo .minutos { fill: var(--tenue); font-size: 10px; }
+.grafo .lugar { fill: #FFFFFF; stroke: #8A949F; stroke-width: 2; }
+.grafo .lugar-destino { fill: var(--destino); stroke: #9C7000; }
+.grafo .lugar-sede { fill: var(--tinta); stroke: var(--tinta); }
+.grafo .anillo-actual { fill: none; stroke: var(--principal); stroke-width: 3; stroke-dasharray: 4 3; }
+.grafo .nombre-lugar { fill: var(--tinta); font-size: 12px; }
+.grafo .nombre-sede { font-weight: 700; }
+.grafo .vehiculo-fondo { fill: var(--principal); stroke: #FFFFFF; stroke-width: 2; }
+.grafo .vehiculo-dibujo { fill: none; stroke: #FFFFFF; stroke-width: 1.8; stroke-linejoin: round; }
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: var(--tenue);
+  margin-bottom: 0.4rem;
+}
+
+.leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+.punto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.punto-sede { background: var(--tinta); }
+.punto-destino { background: var(--destino); }
+.punto-actual { border: 2px dashed var(--principal); }
+
+.linea-ruta {
+  display: inline-block;
+  width: 24px;
+  height: 4px;
+  background: var(--principal);
+  border-radius: 2px;
+}
+
+
+/* ---------- 12. Estadísticas y cifras ---------- */
+.cifra-grande {
+  font-family: var(--fuente-titulos);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--principal);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.cifra-etiqueta {
+  font-size: 0.85rem;
+  color: var(--tenue);
+  margin: 0;
+  text-align: right;
+}
+
+/* Producto estrella: el dato más importante de la pestaña */
+.estrella {
+  background: var(--principal);
+  color: #FFFFFF;
+  border-radius: var(--radio-panel);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.estrella .nombre {
+  font-family: var(--fuente-titulos);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0.2rem 0 0.8rem 0;
+}
+
+.estrella .cifras {
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+
+.estrella .cifras strong {
+  display: block;
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+}
+
+.estrella span { opacity: 0.85; }
+
+
+/* ---------- 13. Pantallas pequeñas ---------- */
+@media (max-width: 960px) {
+  /* minmax(0, 1fr) evita que una tabla ancha estire la columna fuera de la pantalla */
+  .rejilla-principal { grid-template-columns: minmax(0, 1fr); }
+  .panel-columnas { grid-template-columns: minmax(0, 1fr); }
+  .panel-columnas > div { border-left: none; border-top: 1px solid var(--borde); }
+  .panel-columnas > div:first-child { border-top: none; }
+  .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .rotulo-contenido, .pestanas, main { padding-left: 1rem; padding-right: 1rem; }
+  .rotulo h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.35rem; }
+  .formulario-linea { flex-wrap: wrap; }
+  .formulario-linea label { flex: 1 1 100%; }
+  .buscador { width: 100%; }
+  .boton-simular { margin-left: 0; }
+  .grafo { min-height: 0; }
+}
