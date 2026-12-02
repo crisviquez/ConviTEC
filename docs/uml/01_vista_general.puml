@@ -1,0 +1,48 @@
+@startuml 01_vista_general
+!include estilo.iuml
+title ConviTEC — Vista general por capas (paquetes)
+
+skinparam rectangle {
+  BorderColor #3D4A56
+  BorderThickness 1.3
+  RoundCorner 14
+  FontSize 12
+}
+skinparam ArrowColor #5B6770
+skinparam ArrowThickness 1.3
+skinparam nodesep 50
+skinparam ranksep 45
+
+rectangle "<b><size:14>ConviTEC.Web</size></b>\n<i>API REST + interfaz web</i>\n----\nProgram · ContextoSede · OpcionesSede\nControladores REST (9) · Convertidor\nwwwroot: index.html, app.js, grafo.js" as Web #FDEDEF
+
+rectangle "<b><size:14>ConviTEC.Mensajeria</size></b>\n<i>paso de mensajes entre sedes</i>\n----\nITransporteMensajes\n(RabbitMQ · HTTP · Memoria)\nProcesadorMensajes\nCoordinadorReservasDistribuidas\nGestorPedidosDistribuidos" as Mensajeria #EEF4FF
+
+rectangle "<b><size:14>ConviTEC.Grado</size></b>\n<i>grafo y rutas</i>\n----\nGrafo (matriz de adyacencia)\nResultadoDijkstra\nPlanificadorEntregas\nGestorRecorridos" as Grado #EEF4FF
+
+rectangle "<b><size:14>ConviTEC.Persistencia</size></b>\n<i>archivos JSON</i>\n----\nAlmacenSede · AlmacenGlobal\nAlmacenRecorridos · ArchivoJson\nConfiguracionRed · SemillaDatos" as Persistencia #EAF3EC
+
+rectangle "<b><size:14>ConviTEC.Logica</size></b>\n<i>reglas de una sede</i>\n----\nSedeLocal · InventarioLocal\nInventarioGlobal · GestorPedidos\nRegistroVentas · Estadisticas\nAsignadorProveedores" as Logica #EAF3EC
+
+rectangle "<b><size:14>ConviTEC.Modelo</size></b>\n<i>entidades</i>\n----\nProducto · Sede · Pedido · DetallePedido\nVenta · ItemInventario · ProductoGlobal\nRendimientoPedido · RecorridoEntrega" as Modelo #EAF3EC
+
+rectangle "<b><size:14>ConviTEC.Estructuras</size></b>\n<i>colecciones y algoritmos propios</i>\n----\nListaDinamica<T> · ArbolAVL<T>\nTablaHash<T> · Cola<T> · Pila<T>\nMergeSort" as Estructuras #EAF3EC
+
+Web -down-> Mensajeria
+Web -down-> Persistencia
+Mensajeria -down-> Grado
+Mensajeria -down-> Logica
+Grado -down-> Logica
+Persistencia -down-> Logica
+Logica -down-> Modelo
+Modelo -down-> Estructuras
+
+legend right
+  |= |= Responsable |
+  |<#FDEDEF>| Persona C: API REST e interfaz |
+  |<#EEF4FF>| Persona B: grafo, rutas y mensajería |
+  |<#EAF3EC>| Persona A: estructuras, dominio y persistencia |
+  Flecha = "depende de / usa".
+  Todas las capas usan ConviTEC.Estructuras
+  (no se usan colecciones nativas en la lógica).
+endlegend
+@enduml

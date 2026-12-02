@@ -1,0 +1,150 @@
+@startuml 06_mensajeria
+!include estilo.iuml
+title ConviTEC.Mensajeria — Transportes, procesador y protocolo de reservas
+skinparam class {
+  HeaderBackgroundColor #D6E4FF
+}
+
+interface ITransporteMensajes {
+  + CodigoSede : string
+  + Descripcion : string
+  + EstaConectado : bool
+  + Publicar<T>(tipo : string, contenido : T, codigoSedeDestino : string)
+  + IniciarConsumidor(alRecibir : Action<Mensaje>)
+}
+
+class RabbitMqMensajero {
+  - conexion : IConnection
+  - canalConsumidor : IModel
+  - codigoSede : string
+  --
+  + Dispose()
+  - AlLlegarMensaje(emisor, evento)
+}
+
+class TransporteHttp {
+  - urlsSedes : TablaHash<string>
+  - sedesCaidas : TablaHash<DateTime>
+  - recibidos : Cola<Mensaje>
+  - trabajador : Thread
+  --
+  + Recibir(mensaje : Mensaje)
+  + Dispose()
+  - ProcesarCola()
+}
+
+class TransporteMemoria {
+  - bus : BusMemoria
+  --
+  + Apagar()
+  + Encender()
+}
+
+class BusMemoria {
+  - sedes : TablaHash<TransporteMemoria>
+  --
+  + Registrar(transporte : TransporteMemoria)
+  + Entregar(codigoSedeDestino : string, json : string)
+}
+
+class ProcesadorMensajes {
+  - sedeLocal : SedeLocal
+  - inventarioGlobal : InventarioGlobal
+  - mensajero : ITransporteMensajes
+  - sedesRed : ListaDinamica<string>
+  --
+  + <<event>> RespuestaReservaRecibida
+  + <<event>> EstadoCambiado
+  + EstablecerSedesRed(codigos : ListaDinamica<string>)
+  + Iniciar()
+  + Procesar(mensaje : Mensaje)
+  + SolicitarReserva(idPedido, sedeProveedor, detalles)
+  + ConfirmarReserva(idPedido, sedeProveedor, detalles)
+  + CancelarReserva(idPedido, sedeProveedor, detalles)
+  + AnunciarInicio()
+  + PublicarInventarioCompleto(destino : string)
+  + SincronizarProductos(codigos : ListaDinamica<string>)
+  + SincronizarDetalles(detalles : ListaDinamica<DetallePedido>)
+}
+
+class CoordinadorReservasDistribuidas {
+  - procesador : ProcesadorMensajes
+  - estados : TablaHash<EstadoReservaDistribuida>
+  --
+  + <<event>> PedidoResuelto
+  + Iniciar(idPedido : string, solicitudes : ListaDinamica<SolicitudReservaMensaje>)
+  + EsperarRespuestas(idPedido : string, milisegundos : int) : ResultadoReservaDistribuida
+  + Confirmar(idPedido : string)
+  + Cancelar(idPedido : string, motivo : string)
+  - AlRecibirRespuesta(respuesta : RespuestaReservaMensaje)
+}
+
+class EstadoReservaDistribuida <<internal>> {
+  + IdPedido : string
+  + Solicitudes : ListaDinamica<SolicitudReservaMensaje>
+  + SedesRespondieron : ListaDinamica<string>
+  + SedesAceptadas : ListaDinamica<string>
+  + Finalizada : bool
+  + Confirmada : bool
+  + Completo : ManualResetEventSlim
+}
+
+class ResultadoReservaDistribuida {
+  + TodasAceptadas : bool
+  + TiempoAgotado : bool
+  + Motivo : string
+  + SedesAceptadas : ListaDinamica<string>
+}
+
+class GestorPedidosDistribuidos {
+  - sedeLocal : SedeLocal
+  - inventarioGlobal : InventarioGlobal
+  - grafo : Grafo
+  - ubicacionSede : string
+  - procesador : ProcesadorMensajes
+  - coordinador : CoordinadorReservasDistribuidas
+  - tiempoEsperaMs : int
+  --
+  + <<event>> EstadoCambiado
+  + RealizarPedido(destino : string, solicitados : ListaDinamica<DetallePedido>) : ResultadoPedido
+}
+
+class ResultadoPedido {
+  + Aceptado : bool
+  + Mensaje : string
+  + Pedido : Pedido
+}
+
+package "Logica / Grado" #F4F6F8 {
+  class SedeLocal
+  class InventarioGlobal
+  class AsignadorProveedores
+  class Grafo
+}
+
+RabbitMqMensajero ..|> ITransporteMensajes
+TransporteHttp ..|> ITransporteMensajes
+TransporteMemoria ..|> ITransporteMensajes
+TransporteMemoria --> "1" BusMemoria
+BusMemoria o-- "0..*" TransporteMemoria
+
+ProcesadorMensajes --> "1" ITransporteMensajes
+ProcesadorMensajes --> "1" SedeLocal : modifica solo\nsu inventario
+ProcesadorMensajes --> "1" InventarioGlobal : sincroniza
+CoordinadorReservasDistribuidas --> "1" ProcesadorMensajes
+CoordinadorReservasDistribuidas *-- "0..*" EstadoReservaDistribuida
+CoordinadorReservasDistribuidas ..> ResultadoReservaDistribuida : crea
+GestorPedidosDistribuidos --> "0..1" CoordinadorReservasDistribuidas
+GestorPedidosDistribuidos --> "0..1" ProcesadorMensajes
+GestorPedidosDistribuidos --> "1" SedeLocal
+GestorPedidosDistribuidos --> "1" Grafo : verifica ruta\n(Dijkstra)
+GestorPedidosDistribuidos ..> AsignadorProveedores : usa
+GestorPedidosDistribuidos ..> ResultadoPedido : crea
+
+note bottom of CoordinadorReservasDistribuidas
+  Reserva en dos fases:
+  1) SolicitarReserva a cada sede y esperar respuestas
+  2) ConfirmarReserva a todas  o  CancelarReserva a las que aceptaron
+  Una aceptación tardía se cancela automáticamente.
+end note
+@enduml

@@ -1,0 +1,131 @@
+@startuml 09_web
+!include estilo.iuml
+title ConviTEC.Web — API REST de una sede
+skinparam class {
+  HeaderBackgroundColor #F8D3D9
+}
+
+class Program {
+  + {static} Main(args : string[])
+}
+
+class OpcionesSede {
+  + CodigoSede : string
+  + Transporte : string  {RabbitMQ | Http | Ninguno}
+  + RabbitHost : string
+  + CarpetaDatos : string
+  + RutaSedes : string
+  + RutaGrafo : string
+  + TiempoEsperaMs : int
+  --
+  + {static} Leer(configuracion, carpetaBase) : OpcionesSede
+}
+
+class ContextoSede {
+  + Configuracion : SedeConfigurada
+  + SedesRed : ListaDinamica<SedeConfigurada>
+  + Sede : SedeLocal
+  + Global : InventarioGlobal
+  + Grafo : Grafo
+  + Pedidos : GestorPedidosDistribuidos
+  + Recorridos : GestorRecorridos
+  + Procesador : ProcesadorMensajes
+  + Transporte : ITransporteMensajes
+  + EstadoMensajeria : string
+  + MensajeriaConectada : bool
+  --
+  + {static} Crear(opciones : OpcionesSede) : ContextoSede
+  + DireccionEscucha() : string
+  + AlIniciar()
+  + AvisarCambioInventario(codigos : ListaDinamica<string>)
+  + Guardar()
+  + AlCerrar()
+}
+
+abstract class ControladorBase {
+  # Contexto : ContextoSede
+  # Error(mensaje : string) : IActionResult
+}
+
+class SedeController {
+  + GET /api/sede
+}
+class InventarioController {
+  + GET /api/inventario
+  + GET /api/inventario/{codigo}
+  + POST /api/inventario/unidades
+  + POST /api/inventario/productos
+  + POST /api/inventario/ventas
+}
+class CatalogoController {
+  + GET /api/catalogo
+}
+class PedidosController {
+  + GET /api/pedidos
+  + GET /api/pedidos/pendientes
+  + POST /api/pedidos
+}
+class VentasController {
+  + GET /api/ventas
+}
+class EstadisticasController {
+  + GET /api/estadisticas/estrella
+  + GET /api/estadisticas/peores
+}
+class RutasController {
+  + GET /api/rutas/grafo
+  + GET /api/rutas/destinos
+  + GET /api/rutas/camino
+}
+class EntregasController {
+  + GET /api/entregas
+  + GET /api/entregas/plan
+  + GET /api/entregas/recorridos
+  + POST /api/entregas/iniciar
+  + POST /api/entregas/entregar
+  + POST /api/entregas/finalizar
+}
+class MensajesController {
+  + POST /api/mensajes
+}
+
+class Convertidor <<static>> {
+  + {static} Item(...) : ItemInventarioRespuesta
+  + {static} Pedido(...) : PedidoRespuesta
+  + {static} Venta(...) : VentaRespuesta
+  + {static} Plan(...) : PlanRespuesta
+  + {static} Recorrido(...) : RecorridoRespuesta
+}
+
+Program ..> OpcionesSede : lee
+Program ..> ContextoSede : crea (singleton)
+ContextoSede ..> OpcionesSede
+ControladorBase --> "1" ContextoSede
+SedeController -up-|> ControladorBase
+InventarioController -up-|> ControladorBase
+CatalogoController -up-|> ControladorBase
+PedidosController -up-|> ControladorBase
+VentasController -up-|> ControladorBase
+EstadisticasController -up-|> ControladorBase
+RutasController -up-|> ControladorBase
+EntregasController -up-|> ControladorBase
+MensajesController -up-|> ControladorBase
+ControladorBase ..> Convertidor : DTO de respuesta
+
+SedeController -[hidden]right- InventarioController
+InventarioController -[hidden]right- CatalogoController
+SedeController -[hidden]down- PedidosController
+PedidosController -[hidden]right- VentasController
+VentasController -[hidden]right- EstadisticasController
+PedidosController -[hidden]down- RutasController
+RutasController -[hidden]right- EntregasController
+EntregasController -[hidden]right- MensajesController
+
+note right of ContextoSede
+  Arma una sede completa al iniciar:
+  sedes.json -> datos locales -> grafo
+  -> mensajería -> gestores.
+  Guarda todos los JSON después de cada cambio.
+  Todo acceso a la sede usa lock (Sede).
+end note
+@enduml

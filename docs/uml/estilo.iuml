@@ -1,0 +1,50 @@
+' Estilo común para todos los diagramas de ConviTEC
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam roundCorner 12
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 4
+skinparam backgroundColor #FFFFFF
+
+skinparam title {
+  FontSize 20
+  FontStyle bold
+  FontColor #1F2933
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3D4A56
+  BorderThickness 1.2
+  HeaderBackgroundColor #E8EEF4
+  FontStyle bold
+  AttributeFontColor #1F2933
+  StereotypeFontColor #616E7C
+  ArrowColor #5B6770
+  ArrowThickness 1.2
+}
+
+skinparam package {
+  BorderColor #8A96A3
+  BackgroundColor #FAFBFC
+  FontColor #3D4A56
+  FontStyle bold
+}
+
+skinparam note {
+  BackgroundColor #FFF8E6
+  BorderColor #E8A317
+  FontColor #5C4400
+}
+
+skinparam legend {
+  BackgroundColor #F4F6F8
+  BorderColor #C3CAD3
+}
+
+skinparam classAttributeIconSize 0
+hide empty members
+set separator none

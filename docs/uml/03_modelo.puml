@@ -1,0 +1,147 @@
+@startuml 03_modelo
+!include estilo.iuml
+title ConviTEC.Modelo — Entidades del dominio
+skinparam class {
+  HeaderBackgroundColor #CFE6D6
+}
+
+interface "IComparable<T>" as IComparable
+
+class Sede {
+  + Codigo : string
+  + Nombre : string
+  + Ubicacion : string
+}
+
+class Producto {
+  + Codigo : string
+  + Nombre : string
+  + Descripcion : string
+  + Categoria : string
+  + Precio : decimal
+  --
+  + CompareTo(otro : Producto) : int
+}
+
+class ItemInventario {
+  + Producto : Producto
+  + Cantidad : int
+  + Reservada : int
+  + Disponible : int  {Cantidad - Reservada}
+  --
+  + CompareTo(otro : ItemInventario) : int
+}
+
+class ProductoGlobal {
+  + Producto : Producto
+  + Existencias : ListaDinamica<ExistenciaSede>
+  + CantidadTotal : int
+  --
+  + ActualizarExistencia(codigoSede : string, cantidad : int)
+  + ObtenerCantidad(codigoSede : string) : int
+}
+
+class ExistenciaSede {
+  + CodigoSede : string
+  + Cantidad : int
+}
+
+enum EstadoPedido {
+  Pendiente
+  Entregado
+  Cancelado
+}
+
+class Pedido {
+  + Id : string
+  + FechaCreacion : DateTime
+  + Estado : EstadoPedido
+  + CodigoSedeOrigen : string
+  + CodigoDestino : string
+  + Detalles : ListaDinamica<DetallePedido>
+  + SedesParticipantes : ListaDinamica<string>
+  + TiempoTraslado : int
+  + Motivo : string
+  + MontoTotal : decimal
+  --
+  + AgregarSedeParticipante(codigoSede : string)
+}
+
+class DetallePedido {
+  + CodigoProducto : string
+  + Cantidad : int
+  + PrecioUnitario : decimal
+  + MontoTotal : decimal
+}
+
+class Venta {
+  + CodigoSede : string
+  + CodigoProducto : string
+  + Cantidad : int
+  + PrecioUnitario : decimal
+  + FechaVenta : DateTime
+  + IdPedido : string
+  + MontoTotal : decimal
+}
+
+class IngresoProducto {
+  + CodigoProducto : string
+  + UnidadesVendidas : int
+  + Ingreso : decimal
+  --
+  + Sumar(cantidad : int, monto : decimal)
+}
+
+class RendimientoPedido {
+  + Pedido : Pedido
+  + Monto : decimal
+  + TiempoTraslado : int
+  + Rendimiento : decimal  {Monto / TiempoTraslado}
+  --
+  + CompareTo(otro : RendimientoPedido) : int
+}
+
+enum EstadoRecorrido {
+  EnCurso
+  Finalizado
+}
+
+class RecorridoEntrega {
+  + Id : string
+  + CodigoSede : string
+  + Salida : string  {"11:00" | "15:00"}
+  + FechaInicio : DateTime
+  + FechaFin : DateTime
+  + Estado : EstadoRecorrido
+  + UbicacionInicial : string
+  + UbicacionActual : string
+  + TiempoTotal : int
+  + Paradas : ListaDinamica<ParadaRealizada>
+  + CantidadPedidosEntregados : int
+}
+
+class ParadaRealizada {
+  + Destino : string
+  + Minutos : int
+  + MinutosAcumulados : int
+  + Fecha : DateTime
+  + Camino : ListaDinamica<string>
+  + IdsPedidos : ListaDinamica<string>
+}
+
+Producto ..|> IComparable
+ItemInventario ..|> IComparable
+RendimientoPedido ..|> IComparable
+
+ItemInventario --> "1" Producto
+ProductoGlobal --> "1" Producto
+ProductoGlobal *-- "0..*" ExistenciaSede
+Pedido *-- "1..*" DetallePedido
+Pedido --> "1" EstadoPedido
+RendimientoPedido --> "1" Pedido
+RecorridoEntrega *-- "0..*" ParadaRealizada
+RecorridoEntrega --> "1" EstadoRecorrido
+Venta ..> Pedido : IdPedido
+DetallePedido ..> Producto : CodigoProducto
+Pedido ..> Sede : CodigoSedeOrigen
+@enduml

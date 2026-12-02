@@ -1,0 +1,97 @@
+@startuml 08_persistencia
+!include estilo.iuml
+title ConviTEC.Persistencia — Archivos JSON de cada sede
+skinparam class {
+  HeaderBackgroundColor #CFE6D6
+}
+
+class ArchivoJson <<static>> {
+  + {static} Leer(ruta : string) : string
+  + {static} Escribir(ruta : string, contenido : string)
+}
+
+class AlmacenSede {
+  - carpeta : string
+  --
+  + RutaInventario : string  {inventario.json}
+  + RutaPedidos : string  {pedidos.json}
+  + RutaVentas : string  {ventas.json}
+  + GuardarTodo(sede : SedeLocal)
+  + CargarSede(sede : Sede) : SedeLocal
+  + GuardarInventario(inventario : InventarioLocal)
+  + CargarInventario() : InventarioLocal
+  + GuardarPedidos(gestor : GestorPedidos)
+  + CargarPedidos() : GestorPedidos
+  + GuardarVentas(registro : RegistroVentas)
+  + CargarVentas() : RegistroVentas
+}
+
+class AlmacenGlobal {
+  - carpeta : string
+  --
+  + RutaGlobal : string  {inventario_global.json}
+  + Guardar(global : InventarioGlobal)
+  + Cargar() : InventarioGlobal
+}
+
+class AlmacenRecorridos {
+  - carpeta : string
+  --
+  + RutaRecorridos : string  {recorridos.json}
+  + Guardar(recorridos : ListaDinamica<RecorridoEntrega>)
+  + Cargar() : ListaDinamica<RecorridoEntrega>
+}
+
+class SemillaDatos <<static>> {
+  + {static} SembrarInventario(carpetaSede : string, carpetaEjemplo : string) : bool
+}
+
+class ConfiguracionRed <<static>> {
+  + {static} CargarSedes(ruta : string) : ListaDinamica<SedeConfigurada>
+  + {static} Buscar(sedes, codigo : string) : SedeConfigurada
+}
+
+class SedeConfigurada {
+  + Sede : Sede
+  + Vertice : string
+  + Url : string
+}
+
+package "DTO (solo para System.Text.Json; usan List<T>)" #FFF8E6 {
+  class ItemInventarioDto
+  class PedidoDto
+  class DetallePedidoDto
+  class VentaDto
+  class ExistenciaGlobalDto
+  class RecorridoEntregaDto
+  class ParadaRealizadaDto
+  class SedeConfigDto
+}
+
+AlmacenSede ..> ArchivoJson
+AlmacenGlobal ..> ArchivoJson
+AlmacenRecorridos ..> ArchivoJson
+SemillaDatos ..> AlmacenSede
+ConfiguracionRed ..> ArchivoJson
+ConfiguracionRed ..> SedeConfigurada : crea
+AlmacenSede ..> ItemInventarioDto
+AlmacenSede ..> PedidoDto
+AlmacenSede ..> VentaDto
+PedidoDto *-- "1..*" DetallePedidoDto
+AlmacenGlobal ..> ExistenciaGlobalDto
+AlmacenRecorridos ..> RecorridoEntregaDto
+RecorridoEntregaDto *-- "0..*" ParadaRealizadaDto
+ConfiguracionRed ..> SedeConfigDto
+
+note right of ArchivoJson
+  Escribe primero a un .tmp y luego
+  lo mueve: nunca queda un JSON a medias.
+end note
+
+note bottom of AlmacenSede
+  Al cargar, los DTO se convierten de inmediato
+  a las estructuras propias (AVL, ListaDinamica,
+  TablaHash). Un archivo dañado lanza
+  InvalidDataException con la ruta.
+end note
+@enduml

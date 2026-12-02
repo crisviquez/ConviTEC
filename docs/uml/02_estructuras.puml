@@ -1,0 +1,111 @@
+@startuml 02_estructuras
+!include estilo.iuml
+title ConviTEC.Estructuras — Colecciones y algoritmos propios
+skinparam class {
+  HeaderBackgroundColor #CFE6D6
+}
+
+class "ListaDinamica<T>" as ListaDinamica {
+  - datos : T[]
+  - cantidad : int
+  --
+  + Cantidad : int
+  + EstaVacia() : bool
+  + Agregar(elemento : T)
+  + Obtener(indice : int) : T
+  + Establecer(indice : int, elemento : T)
+  + BuscarIndice(elemento : T) : int
+  + EliminarEn(indice : int)
+  - ValidarIndice(indice : int)
+  - Redimensionar()
+}
+
+class "Pila<T>" as Pila {
+  - elementos : ListaDinamica<T>
+  --
+  + Cantidad : int
+  + EstaVacia() : bool
+  + Apilar(elemento : T)
+  + Desapilar() : T
+  + Tope() : T
+}
+
+class "Cola<T>" as Cola {
+  - elementos : ListaDinamica<T>
+  --
+  + Cantidad : int
+  + EstaVacia() : bool
+  + Encolar(elemento : T)
+  + Desencolar() : T
+  + Frente() : T
+}
+
+class "TablaHash<TValor>" as TablaHash {
+  - cubetas : ListaDinamica<EntradaHash<TValor>>[]
+  - cantidad : int
+  --
+  + TablaHash(capacidad : int = 16)
+  + Cantidad : int
+  + Insertar(clave : string, valor : TValor)
+  + Obtener(clave : string) : TValor
+  + Contiene(clave : string) : bool
+  + Eliminar(clave : string) : bool
+  - CalcularIndice(clave : string) : int
+}
+
+class "EntradaHash<TValor>" as EntradaHash {
+  + Clave : string
+  + Valor : TValor
+}
+
+class "ArbolAVL<TValor>" as ArbolAVL {
+  - raiz : NodoAVL<TValor>
+  - cantidad : int
+  --
+  + Cantidad : int
+  + Altura : int
+  + Insertar(clave : string, valor : TValor)
+  + Buscar(clave : string) : TValor
+  + ObtenerValoresEnOrden() : ListaDinamica<TValor>
+  - InsertarNodo(nodo, clave, valor) : NodoAVL<TValor>
+  - Balancear(nodo) : NodoAVL<TValor>
+  - RotarDerecha(y) : NodoAVL<TValor>
+  - RotarIzquierda(x) : NodoAVL<TValor>
+}
+
+class "NodoAVL<TValor>" as NodoAVL {
+  + Clave : string
+  + Valor : TValor
+  + Altura : int
+  + Izquierda : NodoAVL<TValor>
+  + Derecha : NodoAVL<TValor>
+}
+
+class MergeSort <<static>> {
+  + {static} Ordenar<T : IComparable<T>>(lista : ListaDinamica<T>)
+  - {static} OrdenarRango(datos, temporal, inicio, fin)
+  - {static} Mezclar(datos, temporal, inicio, medio, fin)
+}
+
+Pila *-- "1" ListaDinamica : elementos
+Cola *-- "1" ListaDinamica : elementos
+TablaHash *-- "16..*" ListaDinamica : cubetas
+TablaHash ..> EntradaHash : guarda
+ArbolAVL *-- "0..1" NodoAVL : raiz
+NodoAVL o-- "0..2" NodoAVL : hijos
+ArbolAVL ..> ListaDinamica : devuelve
+MergeSort ..> ListaDinamica : ordena
+
+note bottom of ArbolAVL
+  Estructura jerárquica del catálogo:
+  búsqueda e inserción O(log n) garantizadas.
+  El recorrido en orden entrega los
+  productos ordenados por código.
+end note
+
+note bottom of TablaHash
+  Encadenamiento: cada cubeta es
+  una ListaDinamica de entradas.
+  Búsqueda O(1) promedio.
+end note
+@enduml

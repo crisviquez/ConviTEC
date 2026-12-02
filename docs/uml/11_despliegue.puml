@@ -1,0 +1,56 @@
+@startuml 11_despliegue
+!include estilo.iuml
+title Despliegue — Cuatro sedes independientes en dos computadoras
+
+skinparam node {
+  BackgroundColor #F4F6F8
+  BorderColor #3D4A56
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #8A96A3
+}
+skinparam queue {
+  BackgroundColor #FFF4D6
+  BorderColor #B47D0C
+}
+skinparam database {
+  BackgroundColor #EAF3EC
+  BorderColor #3D4A56
+}
+
+node "Computadora 1" as PC1 {
+  queue "RabbitMQ\nexchange convitec.sedes\ncolas sede.LIB · sede.ALA · sede.SJO · sede.LIM" as MQ
+  node "Sede LIB (Liberia)\nConviTEC.Web :5001" as LIB #EEF4FF {
+    database "data/LIB/*.json" as DLIB
+  }
+  node "Sede ALA (Alajuela)\nConviTEC.Web :5002" as ALA #EEF4FF {
+    database "data/ALA/*.json" as DALA
+  }
+}
+
+node "Computadora 2" as PC2 {
+  node "Sede SJO (San José)\nConviTEC.Web :5003" as SJO #EEF4FF {
+    database "data/SJO/*.json" as DSJO
+  }
+  node "Sede LIM (Limón)\nConviTEC.Web :5004" as LIM #EEF4FF {
+    database "data/LIM/*.json" as DLIM
+  }
+}
+
+actor "Dependiente LIB" as U1
+actor "Dependiente SJO" as U2
+
+U1 --> LIB : HTTP (navegador)
+U2 --> SJO : HTTP (navegador)
+LIB <--> MQ : AMQP 5672
+ALA <--> MQ : AMQP 5672
+SJO <--> MQ : AMQP 5672 (red local)
+LIM <--> MQ : AMQP 5672 (red local)
+
+note bottom of PC2
+  Cada sede solo lee y escribe SUS archivos.
+  Toda información de otra sede llega como mensaje.
+  Configuración: datos_ejemplo/sedes.json + --RabbitMQ:Host <IP>
+end note
+@enduml
