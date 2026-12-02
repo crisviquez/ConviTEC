@@ -428,3 +428,7 @@ FodyWeavers.xsd
 # Datos locales de cada sede (se generan al ejecutar; no se versionan)
 data/*
 !data/.gitignore
+
+# Guías internas del equipo (no van al repositorio)
+guias/
+guia_equipo/
