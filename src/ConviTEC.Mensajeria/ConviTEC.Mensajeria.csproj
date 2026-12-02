@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ConviTEC.Mensajeria</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConviTEC.Modelo\ConviTEC.Modelo.csproj" />
+    <ProjectReference Include="..\ConviTEC.Estructuras\ConviTEC.Estructuras.csproj" />
+    <ProjectReference Include="..\ConviTEC.Logica\ConviTEC.Logica.csproj" />
+    <ProjectReference Include="..\ConviTEC.Grafo\ConviTEC.Grado.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
+  </ItemGroup>
+
+</Project>
