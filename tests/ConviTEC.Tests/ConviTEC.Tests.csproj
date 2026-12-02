@@ -19,11 +19,8 @@
     <ProjectReference Include="..\..\src\ConviTEC.Modelo\ConviTEC.Modelo.csproj" />
     <ProjectReference Include="..\..\src\ConviTEC.Logica\ConviTEC.Logica.csproj" />
     <ProjectReference Include="..\..\src\ConviTEC.Persistencia\ConviTEC.Persistencia.csproj" />
-    
-  </ItemGroup>
-<ItemGroup>
-    <Compile Remove="AsignadorProveedoresTests.cs" />
+    <ProjectReference Include="..\..\src\ConviTEC.Grafo\ConviTEC.Grado.csproj" />
+    <ProjectReference Include="..\..\src\ConviTEC.Mensajeria\ConviTEC.Mensajeria.csproj" />
   </ItemGroup>
 
 </Project>
-  
