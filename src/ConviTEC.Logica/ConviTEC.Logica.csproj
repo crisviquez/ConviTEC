@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>ConviTEC.Logica</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConviTEC.Estructuras\ConviTEC.Estructuras.csproj" />
+    <ProjectReference Include="..\ConviTEC.Modelo\ConviTEC.Modelo.csproj" />
+  </ItemGroup>
+
+</Project>

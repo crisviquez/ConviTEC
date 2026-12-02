@@ -1,0 +1,92 @@
+[
+  {
+    "Codigo": "AGU01",
+    "Nombre": "Agua mineral 600ml",
+    "Descripcion": "Botella de agua mineral de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 800,
+    "Cantidad": 60,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "ARR01",
+    "Nombre": "Arroz 1kg",
+    "Descripcion": "Arroz blanco grado 1, bolsa de 1 kilo",
+    "Categoria": "Abarrotes",
+    "Precio": 1400,
+    "Cantidad": 50,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "CAF01",
+    "Nombre": "Café molido 500g",
+    "Descripcion": "Café molido tostado, bolsa de 500 gramos",
+    "Categoria": "Bebidas",
+    "Precio": 3500,
+    "Cantidad": 50,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "CAF02",
+    "Nombre": "Café en grano 1kg",
+    "Descripcion": "Café en grano, bolsa de 1 kilo",
+    "Categoria": "Bebidas",
+    "Precio": 6500,
+    "Cantidad": 30,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "FRI01",
+    "Nombre": "Frijoles negros 800g",
+    "Descripcion": "Frijoles negros en bolsa de 800 gramos",
+    "Categoria": "Abarrotes",
+    "Precio": 1300,
+    "Cantidad": 40,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAL01",
+    "Nombre": "Galletas de chocolate",
+    "Descripcion": "Paquete de galletas con chocolate",
+    "Categoria": "Snacks",
+    "Precio": 1200,
+    "Cantidad": 40,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAS01",
+    "Nombre": "Gaseosa cola 600ml",
+    "Descripcion": "Botella de gaseosa sabor cola de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 1100,
+    "Cantidad": 45,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "LEC01",
+    "Nombre": "Leche entera 1L",
+    "Descripcion": "Leche entera pasteurizada de 1 litro",
+    "Categoria": "Lácteos",
+    "Precio": 1250,
+    "Cantidad": 30,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "PAN01",
+    "Nombre": "Pan dulce",
+    "Descripcion": "Pan dulce del día",
+    "Categoria": "Panadería",
+    "Precio": 600,
+    "Cantidad": 25,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "PAP01",
+    "Nombre": "Papas fritas",
+    "Descripcion": "Bolsa de papas fritas saladas",
+    "Categoria": "Snacks",
+    "Precio": 1500,
+    "Cantidad": 35,
+    "Reservada": 0
+  }
+]

@@ -1,0 +1,33 @@
+@startuml 12_actividad_recorrido
+!include estilo.iuml
+title Actividad — Recorrido de entrega (algoritmo del enunciado)
+
+skinparam activity {
+  BackgroundColor #EEF4FF
+  BorderColor #3D4A56
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #B47D0C
+  StartColor #1D7A46
+  EndColor #C8102E
+}
+
+start
+:Iniciar salida (11:00 o 15:00);
+:ubicacionActual = vértice de la sede;
+:tiempoTotal = 0;
+repeat
+  :Dijkstra(ubicacionActual);
+  :Elegir el pedido pendiente con\nmenor tiempo de traslado;
+  if (¿Hay algún destino alcanzable?) then (sí)
+    :Agrupar todos los pedidos\ncon ese mismo destino;
+    :tiempoTotal += minutos del tramo;
+    :Marcar pedidos como Entregados\n(TiempoTraslado = tiempoTotal)\ny registrar sus ventas;
+    :ubicacionActual = destino;
+  else (no)
+    break
+  endif
+repeat while (¿Quedan pedidos pendientes?) is (sí) not (no)
+:Registrar tiempo final del recorrido;
+:Guardar recorridos.json, pedidos.json y ventas.json;
+stop
+@enduml

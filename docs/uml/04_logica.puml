@@ -1,0 +1,136 @@
+@startuml 04_logica
+!include estilo.iuml
+title ConviTEC.Logica — Reglas de negocio de una sede
+skinparam class {
+  HeaderBackgroundColor #CFE6D6
+}
+
+class SedeLocal {
+  + Sede : Sede
+  + Inventario : InventarioLocal
+  + Pedidos : GestorPedidos
+  + Ventas : RegistroVentas
+  + Estadisticas : Estadisticas
+  --
+  + ReservarDetalles(detalles) : bool
+  + ConfirmarDetalles(detalles)
+  + LiberarDetalles(detalles)
+  + AceptarPedido(pedido, detallesLocales)
+  + RegistrarPedidoCancelado(pedido, detallesReservados)
+  + EntregarPedido(idPedido, tiempoTraslado) : Pedido
+  + VenderDirecto(codigo, cantidad, fecha) : Venta
+}
+
+class InventarioLocal {
+  - items : ArbolAVL<ItemInventario>
+  --
+  + CantidadProductos : int
+  + RegistrarProducto(producto, cantidadInicial)
+  + Consultar(codigo) : ItemInventario
+  + AgregarUnidades(codigo, cantidad)
+  + Reservar(codigo, cantidad) : bool
+  + LiberarReserva(codigo, cantidad)
+  + ConfirmarReserva(codigo, cantidad)
+  + Descontar(codigo, cantidad)
+  + ListarOrdenado() : ListaDinamica<ItemInventario>
+}
+
+class InventarioGlobal {
+  - productos : ArbolAVL<ProductoGlobal>
+  --
+  + CantidadProductos : int
+  + ActualizarExistencia(producto, codigoSede, disponible)
+  + ActualizarDesdeInventario(codigoSede, inventario)
+  + Consultar(codigo) : ProductoGlobal
+  + ListarCatalogo() : ListaDinamica<ProductoGlobal>
+  + SedesConDisponibilidad(codigo, cantidad) : ListaDinamica<string>
+}
+
+class GestorPedidos {
+  - pendientes : ListaDinamica<Pedido>
+  - historial : ListaDinamica<Pedido>
+  - porId : TablaHash<Pedido>
+  --
+  + CantidadPendientes : int
+  + CantidadHistorial : int
+  + GenerarId(codigoSede) : string
+  + Agregar(pedido)
+  + Buscar(id) : Pedido
+  + ObtenerPendientes() : ListaDinamica<Pedido>
+  + ObtenerHistorial() : ListaDinamica<Pedido>
+  + ObtenerEntregados() : ListaDinamica<Pedido>
+  + MarcarEntregado(idPedido, tiempoTraslado) : Pedido
+  + Cancelar(idPedido) : Pedido
+}
+
+class RegistroVentas {
+  - ventas : ListaDinamica<Venta>
+  --
+  + Cantidad : int
+  + Registrar(venta)
+  + RegistrarPedidoEntregado(pedido, fecha)
+  + ObtenerTodas() : ListaDinamica<Venta>
+  + TotalIngresos() : decimal
+}
+
+class Estadisticas {
+  - ventas : RegistroVentas
+  - pedidos : GestorPedidos
+  --
+  + ProductoEstrella() : IngresoProducto
+  + PeoresPedidos(cantidad) : ListaDinamica<RendimientoPedido>
+}
+
+class AsignadorProveedores {
+  - codigoSedeLocal : string
+  - inventarioLocal : InventarioLocal
+  - inventarioGlobal : InventarioGlobal
+  --
+  + NormalizarSolicitud(solicitados) : ListaDinamica<DetallePedido>
+  + Asignar(detalles) : AsignacionProveedores
+  - OpcionesRemotas(codigoProducto) : ListaDinamica<OpcionProveedor>
+}
+
+class AsignacionProveedores {
+  + Completa : bool
+  + Motivo : string
+  + DetallesPedido : ListaDinamica<DetallePedido>
+  + Sedes : ListaDinamica<string>
+  + DetallesPorSede : ListaDinamica<ListaDinamica<DetallePedido>>
+  --
+  + ObtenerDetallesDe(codigoSede) : ListaDinamica<DetallePedido>
+  + AgregarDetalle(codigoSede, detalle)
+}
+
+class OpcionProveedor {
+  + CodigoSede : string
+  + Disponible : int
+  --
+  + CompareTo(otra) : int
+}
+
+SedeLocal *-- "1" InventarioLocal
+SedeLocal *-- "1" GestorPedidos
+SedeLocal *-- "1" RegistroVentas
+SedeLocal *-- "1" Estadisticas
+Estadisticas --> "1" RegistroVentas
+Estadisticas --> "1" GestorPedidos
+AsignadorProveedores --> "1" InventarioLocal
+AsignadorProveedores --> "1" InventarioGlobal
+AsignadorProveedores ..> AsignacionProveedores : crea
+AsignadorProveedores ..> OpcionProveedor : ordena con MergeSort
+
+note right of InventarioLocal
+  Modelo de reservas:
+  Disponible = Cantidad - Reservada
+  Reservar  -> Reservada += n
+  Confirmar -> Reservada -= n, Cantidad -= n
+  Liberar   -> Reservada -= n
+end note
+
+note bottom of InventarioGlobal
+  Copia local del inventario de las
+  demás sedes. Se actualiza solo con
+  mensajes SincronizarInventario.
+end note
+@enduml

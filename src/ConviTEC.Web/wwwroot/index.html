@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConviTEC</title>
+  <!-- Dos fuentes: Bricolage Grotesque (títulos y cifras) y Public Sans (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- Íconos SVG. Se definen una vez aquí y se usan con <svg class="icono"><use href="#icono-..."></use></svg> -->
+  <svg style="display: none">
+    <symbol id="icono-tienda" viewBox="0 0 24 24">
+      <path d="M4.5 4h15L21 9H3z"></path>
+      <path d="M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0"></path>
+      <path d="M5 12v8h14v-8"></path>
+      <path d="M10 20v-5h4v5"></path>
+    </symbol>
+    <symbol id="icono-camion" viewBox="0 0 24 24">
+      <path d="M2 6h11v10H2z"></path>
+      <path d="M13 9h4l4 4v3h-8z"></path>
+      <circle cx="6.5" cy="17.5" r="2"></circle>
+      <circle cx="17" cy="17.5" r="2"></circle>
+    </symbol>
+    <symbol id="icono-reproducir" viewBox="0 0 24 24">
+      <path d="M7 5l12 7-12 7z" fill="currentColor"></path>
+    </symbol>
+    <symbol id="icono-detener" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"></rect>
+    </symbol>
+    <symbol id="icono-reloj" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </symbol>
+    <symbol id="icono-buscar" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"></circle>
+      <path d="M20 20l-4-4"></path>
+    </symbol>
+  </svg>
+
+  <!-- Rótulo de la sede: toma el color del tema de la sede -->
+  <header class="rotulo">
+    <div class="rotulo-contenido">
+      <div class="marca">
+        <span class="logo"><svg class="icono"><use href="#icono-tienda"></use></svg></span>
+        <div>
+          <p class="nombre-cadena">ConviTEC</p>
+          <h1 id="tituloSede">Cargando sede...</h1>
+          <p id="ubicacionSede" class="ubicacion"></p>
+        </div>
+      </div>
+      <div class="estado-sede">
+        <span id="estadoMensajeria" class="insignia"><i class="luz"></i><span id="textoMensajeria">Mensajes</span></span>
+        <span class="insignia"><svg class="icono"><use href="#icono-reloj"></use></svg><span id="proximaSalida">Próxima salida</span></span>
+      </div>
+    </div>
+    <!-- Toldo: un color por sede. app.js lo llena con las sedes de sedes.json -->
+    <div class="toldo" id="toldo"></div>
+  </header>
+
+  <nav class="pestanas" id="pestanas">
+    <button class="pestana activa" data-seccion="seccionPedido">Hacer pedido</button>
+    <button class="pestana" data-seccion="seccionEntregas">Entregas</button>
+    <button class="pestana" data-seccion="seccionPedidos">Pedidos</button>
+    <button class="pestana" data-seccion="seccionVentas">Ventas</button>
+    <button class="pestana" data-seccion="seccionInventario">Inventario</button>
+    <button class="pestana" data-seccion="seccionCatalogo">Catálogo de la red</button>
+    <button class="pestana" data-seccion="seccionEstadisticas">Estadísticas</button>
+  </nav>
+
+  <main>
+    <div id="aviso" class="aviso oculto"></div>
+
+    <!-- Hacer pedido -->
+    <section id="seccionPedido" class="seccion">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Hacer un pedido</h2>
+          <p>Elija productos de cualquier sede. Si aquí no alcanzan las unidades, el sistema las pide a las otras sedes.</p>
+        </div>
+      </div>
+      <div class="rejilla-principal">
+        <div class="panel">
+          <div class="formulario-linea">
+            <label>Producto
+              <select id="pedidoProducto"></select>
+            </label>
+            <label class="corto">Cantidad
+              <input id="pedidoCantidad" type="number" min="1" value="1">
+            </label>
+            <button id="botonAgregarLinea" class="boton">Agregar</button>
+          </div>
+          <div class="contenedor-tabla">
+            <table class="tabla">
+              <thead>
+                <tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr>
+              </thead>
+              <tbody id="lineasPedido"></tbody>
+              <tfoot>
+                <tr><td colspan="3">Total</td><td class="num" id="totalPedido">₡0</td><td></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <label>¿Dónde se entrega?
+            <select id="pedidoDestino"></select>
+          </label>
+          <p class="tenue pequeno" id="ayudaDestino"></p>
+          <button id="botonRealizarPedido" class="boton boton-principal boton-grande">Enviar pedido</button>
+        </div>
+        <div class="comprobante">
+          <h3>Comprobante</h3>
+          <div id="resultadoPedido"><p class="tenue">Cuando envíe un pedido, el comprobante aparece aquí.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Entregas y rutas -->
+    <section id="seccionEntregas" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Entregas y rutas</h2>
+          <p>El vehículo sale a las 11:00 y a las 15:00. En cada parada se elige el destino más cercano con Dijkstra.</p>
+        </div>
+      </div>
+
+      <div class="panel panel-destacado">
+        <div class="vehiculo-titulo">
+          <svg class="icono"><use href="#icono-camion"></use></svg>
+          <h3>Vehículo de la sede</h3>
+        </div>
+        <div class="datos">
+          <div><span>Está en</span><strong id="ubicacionVehiculo">-</strong></div>
+          <div><span>Próxima salida</span><strong id="salidaVehiculo">-</strong></div>
+          <div><span>Recorrido</span><strong id="estadoRecorrido">Sin salir</strong></div>
+          <div><span>Tiempo acumulado</span><strong id="tiempoRecorrido">0 min</strong></div>
+        </div>
+        <div class="botones">
+          <button id="botonIniciarRecorrido" class="boton boton-principal">Iniciar salida</button>
+          <button id="botonEntregar" class="boton">Entregar en la siguiente parada</button>
+          <button id="botonFinalizar" class="boton boton-secundario">Terminar recorrido</button>
+          <button id="botonSimular" class="boton boton-simular"><svg class="icono"><use href="#icono-reproducir"></use></svg>Simular recorrido (1 min = 1 s)</button>
+          <button id="botonDetenerSimulacion" class="boton boton-simular oculto"><svg class="icono"><use href="#icono-detener"></use></svg>Detener simulación</button>
+        </div>
+        <div id="panelSimulacion" class="simulacion oculto">
+          <div class="simulacion-encabezado">
+            <strong id="simulacionTitulo">Simulación</strong>
+            <span class="simulacion-hora" title="Hora simulada: salida + minutos recorridos"><span id="simulacionHora">--:--</span></span>
+          </div>
+          <div class="barra"><div id="simulacionBarra" class="barra-relleno"></div></div>
+          <p id="simulacionDetalle" class="tenue pequeno"></p>
+        </div>
+      </div>
+
+      <div class="rejilla-principal">
+        <div class="panel">
+          <h3>Red de distribución</h3>
+          <div class="leyenda">
+            <span><i class="punto punto-sede"></i>Sede</span>
+            <span><i class="punto punto-destino"></i>Destino por entregar</span>
+            <span><i class="punto punto-actual"></i>Dónde está el vehículo</span>
+            <span><i class="linea-ruta"></i>Camino a la siguiente parada</span>
+          </div>
+          <div id="contenedorGrafo" class="grafo"></div>
+        </div>
+        <div>
+          <div class="bloque">
+            <h3>Siguiente parada</h3>
+            <div id="siguientePunto">-</div>
+          </div>
+          <div class="bloque">
+            <h3>Por entregar</h3>
+            <div id="listaPendientes" class="contenedor-tabla"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3>Plan completo desde donde está el vehículo</h3>
+        <div id="planCompleto" class="contenedor-tabla">-</div>
+      </div>
+      <div class="bloque">
+        <h3>Recorridos hechos</h3>
+        <div id="listaRecorridos" class="contenedor-tabla">-</div>
+      </div>
+    </section>
+
+    <!-- Pedidos -->
+    <section id="seccionPedidos" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Pedidos de la sede</h2>
+          <p>Los más recientes primero. Los cancelados explican por qué no se pudieron completar.</p>
+        </div>
+        <div class="filtros" id="filtrosPedidos">
+          <button class="filtro activo" data-filtro="Todos">Todos</button>
+          <button class="filtro" data-filtro="Pendiente">Pendientes</button>
+          <button class="filtro" data-filtro="Entregado">Entregados</button>
+          <button class="filtro" data-filtro="Cancelado">Cancelados</button>
+        </div>
+      </div>
+      <div id="tablaPedidos" class="contenedor-tabla"></div>
+    </section>
+
+    <!-- Ventas -->
+    <section id="seccionVentas" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Ventas</h2>
+          <p>Se registra una venta al entregar un pedido o al vender en el mostrador.</p>
+        </div>
+        <div>
+          <p class="cifra-etiqueta">Ingresos de la sede</p>
+          <p id="totalIngresos" class="cifra-grande">₡0</p>
+        </div>
+      </div>
+      <div id="tablaVentas" class="contenedor-tabla"></div>
+    </section>
+
+    <!-- Inventario local -->
+    <section id="seccionInventario" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Inventario de la sede</h2>
+          <p>Disponibles = existencias menos las unidades reservadas para pedidos en curso.</p>
+        </div>
+        <label class="buscador">Buscar por código
+          <svg class="icono"><use href="#icono-buscar"></use></svg>
+          <input id="buscarCodigo" type="text" placeholder="Ej. CAF01 y Enter">
+        </label>
+      </div>
+      <div class="panel panel-columnas">
+        <div>
+          <h3>Recibir mercadería</h3>
+          <label>Producto <select id="unidadesProducto"></select></label>
+          <label>Cantidad <input id="unidadesCantidad" type="number" min="1" value="10"></label>
+          <button id="botonAgregarUnidades" class="boton">Agregar unidades</button>
+        </div>
+        <div>
+          <h3>Venta en mostrador</h3>
+          <label>Producto <select id="ventaProducto"></select></label>
+          <label>Cantidad <input id="ventaCantidad" type="number" min="1" value="1"></label>
+          <button id="botonVender" class="boton">Registrar venta</button>
+        </div>
+        <div>
+          <h3>Producto nuevo</h3>
+          <div class="formulario-compacto">
+            <input id="nuevoCodigo" type="text" placeholder="Código (ej. JUG01)">
+            <input id="nuevoNombre" type="text" placeholder="Nombre">
+            <input id="nuevoDescripcion" type="text" placeholder="Descripción">
+            <input id="nuevoCategoria" type="text" placeholder="Categoría">
+            <input id="nuevoPrecio" type="number" min="1" placeholder="Precio (₡)">
+            <input id="nuevoCantidad" type="number" min="0" placeholder="Cantidad inicial">
+          </div>
+          <button id="botonNuevoProducto" class="boton">Registrar producto</button>
+        </div>
+      </div>
+      <div id="tablaInventario" class="contenedor-tabla"></div>
+    </section>
+
+    <!-- Catálogo global -->
+    <section id="seccionCatalogo" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Catálogo de la red</h2>
+          <p>Unidades disponibles en cada sede, según el último aviso que mandó cada una.</p>
+        </div>
+      </div>
+      <div id="tablaCatalogo" class="contenedor-tabla"></div>
+    </section>
+
+    <!-- Estadísticas -->
+    <section id="seccionEstadisticas" class="seccion oculto">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Estadísticas</h2>
+          <p>Calculadas con las ventas y los pedidos entregados de esta sede.</p>
+        </div>
+      </div>
+      <div id="productoEstrella"></div>
+      <div class="bloque">
+        <h3>Pedidos con peor rendimiento</h3>
+        <p class="tenue">Rendimiento = monto de la venta (₡) dividido entre los minutos de traslado. Cuanto más bajo, peor.</p>
+        <div id="peoresPedidos" class="contenedor-tabla"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/grafo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
