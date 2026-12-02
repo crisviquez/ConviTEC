@@ -1,0 +1,56 @@
+[
+  {
+    "Codigo": "AGU01",
+    "Nombre": "Agua mineral 600ml",
+    "Descripcion": "Botella de agua mineral de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 800,
+    "Cantidad": 40,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "ARR01",
+    "Nombre": "Arroz 1kg",
+    "Descripcion": "Arroz blanco grado 1, bolsa de 1 kilo",
+    "Categoria": "Abarrotes",
+    "Precio": 1400,
+    "Cantidad": 10,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "CAF01",
+    "Nombre": "Café molido 500g",
+    "Descripcion": "Café molido tostado, bolsa de 500 gramos",
+    "Categoria": "Bebidas",
+    "Precio": 3500,
+    "Cantidad": 20,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAL01",
+    "Nombre": "Galletas de chocolate",
+    "Descripcion": "Paquete de galletas con chocolate",
+    "Categoria": "Snacks",
+    "Precio": 1200,
+    "Cantidad": 25,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAS01",
+    "Nombre": "Gaseosa cola 600ml",
+    "Descripcion": "Botella de gaseosa sabor cola de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 1100,
+    "Cantidad": 30,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "PAN01",
+    "Nombre": "Pan dulce",
+    "Descripcion": "Pan dulce del día",
+    "Categoria": "Panadería",
+    "Precio": 600,
+    "Cantidad": 15,
+    "Reservada": 0
+  }
+]

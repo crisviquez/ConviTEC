@@ -1,0 +1,65 @@
+[
+  {
+    "Codigo": "AGU01",
+    "Nombre": "Agua mineral 600ml",
+    "Descripcion": "Botella de agua mineral de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 800,
+    "Cantidad": 25,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "CAF01",
+    "Nombre": "Café molido 500g",
+    "Descripcion": "Café molido tostado, bolsa de 500 gramos",
+    "Categoria": "Bebidas",
+    "Precio": 3500,
+    "Cantidad": 10,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "FRI01",
+    "Nombre": "Frijoles negros 800g",
+    "Descripcion": "Frijoles negros en bolsa de 800 gramos",
+    "Categoria": "Abarrotes",
+    "Precio": 1300,
+    "Cantidad": 18,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAL01",
+    "Nombre": "Galletas de chocolate",
+    "Descripcion": "Paquete de galletas con chocolate",
+    "Categoria": "Snacks",
+    "Precio": 1200,
+    "Cantidad": 15,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "GAS01",
+    "Nombre": "Gaseosa cola 600ml",
+    "Descripcion": "Botella de gaseosa sabor cola de 600 ml",
+    "Categoria": "Bebidas",
+    "Precio": 1100,
+    "Cantidad": 20,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "LEC01",
+    "Nombre": "Leche entera 1L",
+    "Descripcion": "Leche entera pasteurizada de 1 litro",
+    "Categoria": "Lácteos",
+    "Precio": 1250,
+    "Cantidad": 10,
+    "Reservada": 0
+  },
+  {
+    "Codigo": "PAP01",
+    "Nombre": "Papas fritas",
+    "Descripcion": "Bolsa de papas fritas saladas",
+    "Categoria": "Snacks",
+    "Precio": 1500,
+    "Cantidad": 12,
+    "Reservada": 0
+  }
+]
