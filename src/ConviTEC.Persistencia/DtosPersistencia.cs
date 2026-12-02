@@ -32,6 +32,7 @@ namespace ConviTEC.Persistencia
         public string CodigoSedeOrigen { get; set; }
         public string CodigoDestino { get; set; }
         public int TiempoTraslado { get; set; }
+        public string Motivo { get; set; }
         public List<string> SedesParticipantes { get; set; }
         public List<DetallePedidoDto> Detalles { get; set; }
 
@@ -49,5 +50,6 @@ namespace ConviTEC.Persistencia
         public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
         public DateTime FechaVenta { get; set; }
+        public string IdPedido { get; set; }
     }
 }
