@@ -37,7 +37,7 @@ namespace ConviTEC.Grado
     }
 
     // Selecciona el destino pendiente más cercano y vuelve a ejecutar Dijkstra tras cada parada.
-    // No garantiza el recorrido global más corto (es un algoritmo voraz), tal como pide el enunciado.
+
     public class PlanificadorEntregas
     {
         private Grafo grafo;
