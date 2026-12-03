@@ -16,6 +16,18 @@ param(
     [switch]$SinCompilar
 )
 
+# Con -File, PowerShell entrega "LIB,ALA" como un solo texto: se separa por comas.
+$listaSedes = @()
+foreach ($valor in $Sedes) {
+    foreach ($parte in ($valor -split ",")) {
+        $codigo = $parte.Trim()
+        if ($codigo -ne "") {
+            $listaSedes += $codigo.ToUpper()
+        }
+    }
+}
+$Sedes = $listaSedes
+
 $raiz = Split-Path -Parent $PSScriptRoot
 $proyecto = Join-Path $raiz "src\ConviTEC.Web"
 $usaRabbit = $Transporte.ToLower() -eq "rabbitmq"
